@@ -18,15 +18,19 @@ const fromVec = (s) => (s ? JSON.parse(s) : null); // returns array like [0.1,0.
 export async function insertMessage({
   sourceId = null,
   text,
-  trueLabel = null,
-  embedding,
+  answerLabel = null,
+  embedding = null,
   status = "queued",
   finalLabel = null,
 }) {
+  const vectorSql = embedding ? "STRING_TO_VECTOR(?)" : "NULL";
+  const params = embedding
+    ? [sourceId, text, answerLabel, toVec(embedding), status, finalLabel]
+    : [sourceId, text, answerLabel, status, finalLabel];
   const [result] = await pool.query(
-    `INSERT INTO messages (source_id, text, true_label, embedding, status, final_label)
-     VALUES (?, ?, ?, STRING_TO_VECTOR(?), ?, ?)`,
-    [sourceId, text, trueLabel, toVec(embedding), status, finalLabel],
+    `INSERT INTO messages (source_id, text, answer_label, embedding, status, final_label)
+     VALUES (?, ?, ?, ${vectorSql}, ?, ?)`,
+    params,
   );
   return result.insertId;
 }
