@@ -22,14 +22,23 @@ export async function insertMessage({
   embedding = null,
   status = "queued",
   finalLabel = null,
+  source = "dataset",
 }) {
   const vectorSql = embedding ? "STRING_TO_VECTOR(?)" : "NULL";
   const params = embedding
-    ? [sourceId, text, answerLabel, toVec(embedding), status, finalLabel]
-    : [sourceId, text, answerLabel, status, finalLabel];
+    ? [
+        sourceId,
+        text,
+        source,
+        answerLabel,
+        toVec(embedding),
+        status,
+        finalLabel,
+      ]
+    : [sourceId, text, source, answerLabel, status, finalLabel];
   const [result] = await pool.query(
-    `INSERT INTO messages (source_id, text, answer_label, embedding, status, final_label)
-     VALUES (?, ?, ?, ${vectorSql}, ?, ?)`,
+    `INSERT INTO messages (source_id, text, source, answer_label, embedding, status, final_label)
+     VALUES (?, ?, ?, ?, ${vectorSql}, ?, ?)`,
     params,
   );
   return result.insertId;
@@ -68,5 +77,35 @@ export async function saveResult(
       JSON.stringify(neighbors),
       id,
     ],
+  );
+}
+
+export async function getMessage(id) {
+  const [rows] = await pool.query(
+    `SELECT id, text, source, ai_label, ai_confidence, ai_reason, neighbors, status,
+            final_label, review_note, created_at, reviewed_at
+       FROM messages WHERE id = ?`,
+    [id],
+  );
+  return rows[0] || null;
+}
+
+export async function listMessages(status = "pending") {
+  const [rows] = await pool.query(
+    `SELECT id, text, source, ai_label, ai_confidence, ai_reason, status, final_label, review_note, created_at
+       FROM messages WHERE status = ?
+      ORDER BY ai_confidence ASC, id DESC
+      LIMIT 200`,
+    [status],
+  );
+  return rows;
+}
+
+export async function reviewMessage(id, { label, note }) {
+  await pool.query(
+    `UPDATE messages
+        SET status = 'reviewed', final_label = ?, review_note = ?, reviewed_at = NOW()
+      WHERE id = ?`,
+    [label, note || null, id],
   );
 }

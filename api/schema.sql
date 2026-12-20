@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS messages (
   review_note   TEXT NULL,             -- the "why" when the AI was wrong
   reviewed_at   DATETIME NULL,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  source        VARCHAR(20) NOT NULL DEFAULT 'dataset',  -- 'dataset' or 'manual'
   UNIQUE KEY uq_source (source_id),
   KEY idx_status (status)
 );
