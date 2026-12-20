@@ -109,3 +109,21 @@ export async function reviewMessage(id, { label, note }) {
     [label, note || null, id],
   );
 }
+
+export async function getQueued(limit = 20) {
+  const [rows] = await pool.query(
+    `SELECT id, text, answer_label FROM messages WHERE status = 'queued' ORDER BY id LIMIT ?`,
+    [limit],
+  );
+  return rows;
+}
+
+export async function getPendingWithKey(limit = 1000) {
+  const [rows] = await pool.query(
+    `SELECT id, text, ai_label, answer_label FROM messages
+      WHERE status = 'pending' AND source = 'dataset' AND answer_label IS NOT NULL
+      ORDER BY id LIMIT ?`,
+    [limit],
+  );
+  return rows;
+}

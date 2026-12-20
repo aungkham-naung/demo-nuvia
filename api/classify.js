@@ -23,7 +23,7 @@ LABELS
 - none: Not about an appointment: wrong number, unrelated text, spam, or just saying who they are.
 
 TIE-BREAKERS
-1. A request to change something beats a question. "Can we move it to 4?" is reschedule.
+1. A request to change the DAY or TIME beats a question. "Can we move it to 4?" is reschedule. Asking to add or change a service is a question.
 2. Coming late is late, not confirm.
 3. Thanks plus a real request: label the request, not the thanks.
 4. Placeholders like {time} or {id} stand in for real values. Ignore the brackets.
@@ -64,7 +64,9 @@ export async function classify(text, examples) {
   });
   if (!res.ok) throw new Error(`Claude ${res.status}: ${await res.text()}`);
   const json = await res.json();
-  const raw = json.content[0].text;
+
+  // find the text block instead of assuming it's first
+  const raw = json.content.find((b) => b.type === "text")?.text ?? "";
 
   // pull the JSON out even if Claude wraps it in extra text, then check the label is real
   let parsed = null;
