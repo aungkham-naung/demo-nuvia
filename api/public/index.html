@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Message triage</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Message triage</div>
+
+      <div class="stats">
+        <div class="stat" id="stat-accuracy">
+          <span class="stat-label">AI accuracy</span>
+          <span class="stat-value" data-metric="accuracy">–</span>
+        </div>
+        <div class="stat" title="Pending messages the AI wasn't confident about">
+          <span class="stat-label">Flagged</span>
+          <span class="stat-value" data-metric="flagged">–</span>
+        </div>
+        <div class="stat" title="Share of all classified messages the AI sent to a human">
+          <span class="stat-label">Flag rate</span>
+          <span class="stat-value" data-metric="load">–</span>
+        </div>
+        <div class="stat" title="Of the AI's wrong labels found in review, the share it had flagged">
+          <span class="stat-label">Mistakes flagged</span>
+          <span class="stat-value" data-metric="catch">–</span>
+        </div>
+        <div class="more">
+          <button id="metrics-toggle" class="btn btn-ghost" aria-expanded="false" aria-controls="metrics-more">
+            More<span data-icon="chevron"></span>
+          </button>
+          <div id="metrics-more" class="popover" hidden>
+            <p class="popover-label">Most common corrections</p>
+            <ul id="confusions" class="confusions"></ul>
+            <div class="popover-row" title="Computed on the server; the answer key never reaches the browser">
+              <span class="popover-label">Matches dataset answer key</span>
+              <span class="popover-value" data-metric="agreement">–</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span id="offline" class="offline" hidden>Offline</span>
+    </header>
+
+    <main class="app">
+      <aside class="queue-pane">
+        <form id="intake-form" class="composer" autocomplete="off">
+          <div class="composer-field">
+            <input id="intake-input" placeholder="Write a message as a client…" aria-label="New message" />
+            <kbd class="composer-hint" aria-hidden="true"></kbd>
+          </div>
+          <button
+            type="button"
+            id="next-sample"
+            class="btn btn-secondary"
+            title="Send the next dataset message, as if a client just texted"
+          >
+            <span data-icon="shuffle"></span>Sample
+          </button>
+        </form>
+        <div class="composer-status">
+          <span id="route" class="route" hidden title="The API classified it directly">n8n offline · sent directly</span>
+          <span id="intake-error" class="inline-error" role="alert"></span>
+        </div>
+
+        <nav class="tabs" title="J/K or ↑/↓ to move">
+          <button class="tab active" data-view="pending">Pending<span class="tab-count" data-count="pending"></span></button>
+          <button class="tab" data-view="reviewed">Reviewed<span class="tab-count" data-count="reviewed"></span></button>
+        </nav>
+        <div id="table-head" class="table-head"></div>
+        <div class="queue-scroll">
+          <ul id="ghosts" class="queue"></ul>
+          <ul id="queue" class="queue"></ul>
+          <div id="queue-empty" class="empty" hidden></div>
+        </div>
+      </aside>
+
+      <section id="detail" class="detail" aria-live="polite"></section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

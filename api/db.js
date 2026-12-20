@@ -90,9 +90,35 @@ export async function getMessage(id) {
   return rows[0] || null;
 }
 
+// the text and reviewer note behind a message's neighbors
+export async function getMessagesByIds(ids) {
+  if (!ids.length) return [];
+  const [rows] = await pool.query(
+    `SELECT id, text, review_note FROM messages WHERE id IN (?)`,
+    [ids],
+  );
+  return rows;
+}
+
+export async function getNextQueuedDatasetId() {
+  const [rows] = await pool.query(
+    `SELECT id FROM messages WHERE status = 'queued' AND source = 'dataset' ORDER BY id LIMIT 1`,
+  );
+  return rows[0]?.id ?? null;
+}
+
+// every message the AI has labeled (no seeds). Includes the answer key: server-side only.
+export async function getClassifiedMessages() {
+  const [rows] = await pool.query(
+    `SELECT source, ai_label, ai_confidence, status, final_label, answer_label
+       FROM messages WHERE status IN ('pending', 'reviewed')`,
+  );
+  return rows;
+}
+
 export async function listMessages(status = "pending") {
   const [rows] = await pool.query(
-    `SELECT id, text, source, ai_label, ai_confidence, ai_reason, status, final_label, review_note, created_at
+    `SELECT id, text, source, ai_label, ai_confidence, ai_reason, status, final_label, review_note, created_at, reviewed_at
        FROM messages WHERE status = ?
       ORDER BY ai_confidence ASC, id DESC
       LIMIT 200`,
