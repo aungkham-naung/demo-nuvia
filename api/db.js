@@ -43,3 +43,30 @@ export async function getMemory() {
   );
   return rows.map((r) => ({ ...r, embedding: fromVec(r.embedding) }));
 }
+
+export async function getNextQueued() {
+  const [rows] = await pool.query(
+    `SELECT id, text, answer_label FROM messages WHERE status = 'queued' ORDER BY id LIMIT 1`,
+  );
+  return rows[0] || null;
+}
+
+export async function saveResult(
+  id,
+  { embedding, label, confidence, reason, neighbors },
+) {
+  await pool.query(
+    `UPDATE messages
+        SET embedding = STRING_TO_VECTOR(?), ai_label = ?, ai_confidence = ?, ai_reason = ?,
+            neighbors = ?, status = 'pending'
+      WHERE id = ?`,
+    [
+      toVec(embedding),
+      label,
+      confidence,
+      reason,
+      JSON.stringify(neighbors),
+      id,
+    ],
+  );
+}

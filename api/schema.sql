@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS messages (
   ai_label      VARCHAR(40) NULL,
   ai_confidence FLOAT NULL,
   ai_reason     TEXT NULL,
+  neighbors     JSON NULL,             -- the 5 similar examples used for this decision
   status        ENUM('seed','queued','pending','reviewed') NOT NULL DEFAULT 'queued',
   final_label   VARCHAR(40) NULL,      -- what a human (or the answer key) says it is
   review_note   TEXT NULL,             -- the "why" when the AI was wrong
